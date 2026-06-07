@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "jobtracker"
+version = "0.1.0"
+description = "Personal internship job tracker CLI"
+requires-python = ">=3.11"
+dependencies = [
+    # Scraping
+    "playwright>=1.44.0",
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "trafilatura>=1.9.0",
+    # Fuzzy matching / dedup
+    "rapidfuzz>=3.9.0",
+    # CLI
+    "click>=8.1.7",
+    "rich>=13.7.0",
+    # AI
+    "anthropic>=0.28.0",
+    # Templating
+    "jinja2>=3.1.4",
+    "python-docx>=1.1.2",
+    # Config
+    "python-dotenv>=1.0.1",
+    "pyyaml>=6.0.1",
+]
+
+[project.scripts]
+jobtracker = "jobtracker.cli:cli"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.7",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.4.7",
+    "mypy>=1.10.0",
+    "types-requests>=2.31.0",
+    "types-pyyaml>=6.0.12",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jobtracker*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

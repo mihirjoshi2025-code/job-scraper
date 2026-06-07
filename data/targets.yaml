@@ -1,0 +1,104 @@
+# Target company career page configurations.
+# Fields:
+#   name              - display name stored in DB
+#   careers_url       - URL to scrape
+#   render_js         - true = use Playwright, false = requests + BeautifulSoup
+#   greenhouse_id     - if set, fetch via Greenhouse JSON API (no selectors needed)
+#   job_card_selector - CSS selector for repeating job card element
+#   title_selector    - CSS selector for role title within a card
+#   location_selector - CSS selector for location within a card
+#   link_selector     - CSS selector for the <a> tag within a card
+#   link_prefix       - prepended to relative hrefs (omit if links are absolute)
+#   company_override  - use this name instead of `name` when storing jobs
+
+companies:
+
+  # ── Greenhouse API companies (most reliable — no HTML parsing needed) ──────
+
+  - name: Anthropic
+    careers_url: https://boards-api.greenhouse.io/v1/boards/anthropic/jobs
+    greenhouse_id: anthropic
+
+  - name: Databricks
+    careers_url: https://boards-api.greenhouse.io/v1/boards/databricks/jobs
+    greenhouse_id: databricks
+
+  - name: Stripe
+    careers_url: https://boards-api.greenhouse.io/v1/boards/stripe/jobs
+    greenhouse_id: stripe
+
+  # ── Static HTML companies ─────────────────────────────────────────────────
+
+  - name: Jane Street
+    careers_url: https://www.janestreet.com/join-jane-street/open-roles/?type=students-and-new-grads
+    render_js: false
+    # Cards: each <a> wrapping a job div is itself the card.
+    job_card_selector: "a[href*='/join-jane-street/position/']"
+    # title_selector is relative to the card (the <a> element itself).
+    title_selector: "div.item.position p"
+    location_selector: "div.item.location p"  # verify
+    link_selector: "self"                      # the card IS the link
+    link_prefix: "https://www.janestreet.com"
+
+  # ── Playwright-rendered companies ─────────────────────────────────────────
+
+  - name: Google
+    # Requires sign-in to display results in headless mode; selectors below
+    # were observed on the logged-in view — verify before production use.
+    careers_url: https://careers.google.com/jobs/results/?employment_type=INTERN&q=software+engineer+intern
+    render_js: true
+    job_card_selector: "li.lLd3Je"               # verify
+    title_selector: "h3.QJPWVe"                  # verify
+    location_selector: "span.r0wTof"              # verify
+    link_selector: "a.WpHeLc"                     # verify
+    link_prefix: "https://careers.google.com"
+
+  - name: Meta
+    # Meta uses obfuscated CSS class names that rotate with each build.
+    # The selector below targets the job result rows by ARIA role instead.
+    careers_url: https://www.metacareers.com/jobs?roles[0]=intern&q=software+engineer+intern
+    render_js: true
+    job_card_selector: "div[data-visualcompletion='ignore-dynamic']"  # verify
+    title_selector: "a[href*='/v3/intern']"                           # verify
+    location_selector: "span[class*='location']"                      # verify
+    link_selector: "a[href*='/v3/intern']"                            # verify
+    link_prefix: "https://www.metacareers.com"
+
+  - name: OpenAI
+    # OpenAI posts via Greenhouse; the public job board is at jobs.ashbyhq.com.
+    # Verify if they have switched ATSes since this was written.
+    careers_url: https://openai.com/careers/search/?type=Internship
+    render_js: true
+    job_card_selector: "div.PostingsGroup-module--postings--LzD6t"    # verify
+    title_selector: "h5"                                               # verify
+    location_selector: "span.Posting-module--location--20nGR"         # verify
+    link_selector: "a"
+    link_prefix: ""
+
+  - name: Citadel
+    careers_url: https://www.citadel.com/careers/open-positions/?keyword=intern
+    render_js: true
+    job_card_selector: "div.job-listing-item"    # verify
+    title_selector: "h3.job-title"               # verify
+    location_selector: "span.job-location"       # verify
+    link_selector: "a"
+    link_prefix: "https://www.citadel.com"
+
+  - name: Two Sigma
+    careers_url: https://careers.twosigma.com/careers/SearchJobs?3_120_3=78957
+    render_js: true
+    job_card_selector: "tr.js-job"               # verify
+    title_selector: "a.job-result__title"        # verify
+    location_selector: "span.job-result__location" # verify
+    link_selector: "a.job-result__title"          # verify
+    link_prefix: ""
+
+  - name: Hugging Face
+    careers_url: https://apply.workable.com/hugging-face/#jobs
+    render_js: true
+    # Workable embeds: job cards are rendered as <li> elements.
+    job_card_selector: "li[data-ui='job']"        # verify
+    title_selector: "h2[data-ui='job-title']"     # verify
+    location_selector: "p[data-ui='job-location']" # verify
+    link_selector: "a[data-ui='job-link']"         # verify
+    link_prefix: "https://apply.workable.com"

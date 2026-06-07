@@ -1,0 +1,69 @@
+# ── jobtracker configuration ───────────────────────────────────────────────────
+# Copy to config.yaml and fill in your values.
+# Secrets (API keys, passwords) belong in .env — not here.
+
+# ── Scraping ───────────────────────────────────────────────────────────────────
+scraping:
+  # Which scrapers to run. Remove any you don't want.
+  enabled_sources:
+    - pittcsc
+    - simplify
+    - careers
+    # - linkedin  # comment out if not using LinkedIn credentials
+
+  # Max postings to pull per source per run (safety cap).
+  max_per_source: 500
+
+  # Playwright browser to use: chromium | firefox | webkit
+  browser: chromium
+
+  # Seconds to wait between page requests (per scraper, for politeness).
+  request_delay_seconds: 1.5
+
+# ── Deduplication ──────────────────────────────────────────────────────────────
+dedup:
+  # rapidfuzz ratio threshold (0-100). Postings within the same company scoring
+  # at or above this are considered duplicates.
+  fuzzy_threshold: 88
+
+# ── AI Enrichment ──────────────────────────────────────────────────────────────
+enrichment:
+  # Model for bulk relevance scoring (Phase 2).
+  scoring_model: claude-haiku-3-5
+
+  # Minimum relevance score (0-10) to keep a posting as "interested".
+  # Postings below this are still stored but not surfaced in digest.
+  min_relevance_score: 6
+
+  # How many postings to score per API batch call.
+  batch_size: 10
+
+# ── Tailoring ──────────────────────────────────────────────────────────────────
+tailoring:
+  # Model for cover letter and resume tailoring (Phase 5).
+  tailoring_model: claude-sonnet-4-20250514
+
+  # Where generated application files are saved.
+  output_dir: ./applications
+
+# ── Notifications ──────────────────────────────────────────────────────────────
+notifications:
+  # Send a digest email after each cron run.
+  send_digest: true
+
+  # Only email if at least this many new postings were found.
+  min_new_postings_to_notify: 1
+
+  # Subject line prefix for digest emails.
+  digest_subject_prefix: "[jobtracker]"
+
+# ── Display ────────────────────────────────────────────────────────────────────
+display:
+  # Number of postings shown by default in `jobtracker list`.
+  default_list_limit: 25
+
+  # Default sort for `jobtracker list`: relevance_score | first_seen | date_posted
+  default_sort: relevance_score
+
+  # Rich theme for the CLI: default | monokai | github-dark
+  theme: default
